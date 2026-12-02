@@ -107,6 +107,7 @@ Este fork está diseñado para uso en producción con un enfoque en claridad y s
    - [👤 Gestión de Perfil](#-gestión-de-perfil)
    - [🛒 Gestión de Negocios](#-gestión-de-negocios)
    - [🔐 Gestión de Privacidad](#-gestión-de-privacidad)
+   - [🚩 Reportar un contacto o número](#-reportar-un-contacto-o-número)
    - [📡 Eventos](#-eventos)
 - [🚀 Probar el Bot](#-probar-el-bot)
 - [📦 Base del Fork](#-base-del-fork)
@@ -1893,6 +1894,60 @@ sock.updateDefaultDisappearingMode(86400)
 // --- Actualizar privacidad de vistas previas de enlaces
 sock.updateDisableLinkPreviewsPrivacy(true)
 ```
+
+
+#### 🚩 Reportar un contacto o número
+
+Puedes enviar un reporte de spam sobre un JID de WhatsApp. Este método **no bloquea** al contacto; el bloqueo, si lo necesitas, debe realizarse por separado con `sock.updateBlockStatus(jid, 'block')`.
+
+- `sock.reportTarget(jid, options?)`: envía el reporte del contacto o número.
+- `sock.reportSpam(jid, options?)`: alias de `reportTarget`, realiza la misma operación.
+
+```javascript
+// JID del contacto que quieres reportar
+const jid = '549XXXXXXXXXX@s.whatsapp.net'
+
+try {
+   const result = await sock.reportTarget(jid)
+
+   console.log('Reporte enviado:', result.reported)
+   console.log('ID del reporte:', result.reportId)
+} catch (error) {
+   console.error('No se pudo enviar el reporte:', error)
+}
+```
+
+También puedes utilizar el alias:
+
+```javascript
+await sock.reportSpam('549XXXXXXXXXX@s.whatsapp.net')
+```
+
+**Opciones disponibles:**
+
+| Opción | Tipo | Descripción |
+| --- | --- | --- |
+| `spamFlow` | `string` | Identificador del flujo de reporte. Por defecto: `overflow_menu_report`. |
+| `flow` | `string` | Alias alternativo de `spamFlow`. |
+| `traceId` | `string` | ID de trazabilidad personalizado. Si se omite, se genera automáticamente. |
+| `source` | `string` | Fuente opcional del reporte. |
+| `groupSubject` | `string` | Asunto opcional asociado al reporte. |
+
+```javascript
+const result = await sock.reportTarget(
+   '549XXXXXXXXXX@s.whatsapp.net',
+   {
+      spamFlow: 'overflow_menu_report',
+      source: 'chat'
+   }
+)
+```
+
+El método devuelve un objeto con `jid`, `flow`, `reported`, `reportId` y `node`. `reportId` será `null` si WhatsApp no incluye un identificador en su respuesta.
+
+> [!WARNING]
+> El envío del reporte depende de la aceptación de WhatsApp y de su protocolo interno. Un resultado exitoso de la consulta indica que la solicitud fue procesada sin error de transporte, pero no garantiza que WhatsApp tome medidas contra la cuenta reportada. Usa esta función únicamente para reportar cuentas que realmente incumplan las normas de WhatsApp.
+
 
 #### 📡 Eventos
 
