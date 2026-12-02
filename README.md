@@ -1211,6 +1211,26 @@ sock.sendMessage(jid, {
 })
 ```
 
+#### 🤖 Meta AI en chats y grupos
+
+Puedes invocar Meta AI directamente en un chat privado o dentro de un grupo. En grupos, usa `mention: true` para mencionar al bot.
+
+```javascript
+// Chat privado con Meta AI
+await sock.sendMetaAI('Hola, ¿qué puedes hacer?');
+
+// Invocar Meta AI en un grupo
+await sock.sendMetaAI('Resume esta conversación', {
+   jid: '120363XXXXXXXXXXX@g.us',
+   mention: true
+});
+```
+
+Opciones disponibles: `jid`, `mention`, `botFbid`, `invokerJid`, `sessionId`, `capabilities`, `messageSecret`, `quoted`, `links`, `personaType`, `agentEngagementType` y `modeSelected`.
+
+> [!NOTE]
+> La función envía la invocación a Meta AI mediante el protocolo de WhatsApp. La respuesta depende de que Meta AI esté disponible para la cuenta, región y grupo.
+
 #### 🕒 Efímero (Ephemeral)
 
 > [!NOTE]
