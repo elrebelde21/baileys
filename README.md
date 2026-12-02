@@ -151,11 +151,6 @@ Este fork está diseñado para uso en producción con un enfoque en claridad y s
 - 📄 Vía `package.json`
 
 ```json
-# NPM
-"dependencies": {
-   "@whiskeysockets/baileys": "latest"
-}
-
 # GitHub
 "dependencies": {
  "@whiskeysockets/baileys": "github:elrebelde21/baileys"
@@ -165,10 +160,6 @@ Este fork está diseñado para uso en producción con un enfoque en claridad y s
 - ⌨️ Vía terminal
 
 ```bash
-# NPM
-npm i whiskeysockets/baileys@latest
-
-# GitHub
 npm i github:elrebelde21/baileys
 ```
 
