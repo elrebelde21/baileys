@@ -965,7 +965,7 @@ sock.sendMessage(jid, {
 #### 📋 Lista
 
 > [!NOTE]
-> Solo funciona en chat privado (`@s.whatsapp.net`).
+> Solo funciona en chats privados (`@s.whatsapp.net` y `@lid`). WhatsApp no admite este marcador en grupos.
 
 ```javascript
 sock.sendMessage(jid, {
