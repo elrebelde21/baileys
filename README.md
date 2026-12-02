@@ -1949,6 +1949,46 @@ El método devuelve un objeto con `jid`, `flow`, `reported`, `reportId` y `node`
 > El envío del reporte depende de la aceptación de WhatsApp y de su protocolo interno. Un resultado exitoso de la consulta indica que la solicitud fue procesada sin error de transporte, pero no garantiza que WhatsApp tome medidas contra la cuenta reportada. Usa esta función únicamente para reportar cuentas que realmente incumplan las normas de WhatsApp.
 
 
+#### 📢 Estados de canales
+
+Envía estados de texto o multimedia a un canal de WhatsApp del que tu cuenta sea administradora:
+
+```javascript
+// Estado de texto
+const sent = await sock.sendChannelStatus(
+   '120363XXXXXXXXXXX@newsletter',
+   { text: '¡Hola desde el canal!' }
+)
+
+// Estado multimedia
+await sock.sendChannelStatus(
+   '120363XXXXXXXXXXX@newsletter',
+   {
+      image: { url: './imagen.jpg' },
+      caption: 'Novedades del canal'
+   },
+   {
+      backgroundColor: '#075E54',
+      font: 2
+   }
+)
+```
+
+Los estados recibidos de canales se emiten mediante `newsletter.status`:
+
+```javascript
+sock.ev.on('newsletter.status', (status) => {
+   console.log(status.channelJid)
+   console.log(status.text)
+   console.log(status.message)
+})
+```
+
+El evento incluye `id`, `channelJid`, `type`, `serverId`, `messageTimestamp`, `offline`, `text`, `backgroundArgb`, `font` y el mensaje protobuf decodificado en `message`.
+
+> [!NOTE]
+> Para publicar estados, la cuenta debe tener permisos de administración en el canal. Esta función utiliza un protocolo interno de WhatsApp y puede cambiar sin previo aviso.
+
 #### 📡 Eventos
 
 ```javascript
@@ -1984,6 +2024,7 @@ sock.ev.on('newsletter.reaction', (update) => {})
 sock.ev.on('newsletter.view', (update) => {})
 sock.ev.on('newsletter-participants.update', (update) => {})
 sock.ev.on('newsletter-settings.update', (update) => {})
+sock.ev.on('newsletter.status', (update) => {})
 sock.ev.on('settings.update', (update) => {})
 ```
 
