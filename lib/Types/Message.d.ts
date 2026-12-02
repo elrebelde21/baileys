@@ -9,4 +9,16 @@ export const WAMessageStubType: typeof proto.WebMessageInfo.StubType;
 export const WAMessageStatus: typeof proto.WebMessageInfo.Status;
 export const WAMessageAddressingMode: any;
 import { proto } from '../../WAProto/index.js';
+export type EventMessageOptions = {
+    name: string;
+    description?: string;
+    startDate: Date;
+    endDate?: Date;
+    location?: proto.Message.ILocationMessage;
+    call?: 'audio' | 'video';
+    isCancelled?: boolean;
+    isScheduleCall?: boolean;
+    extraGuestsAllowed?: boolean;
+    messageSecret?: Uint8Array;
+};
 //# sourceMappingURL=Message.d.ts.map
