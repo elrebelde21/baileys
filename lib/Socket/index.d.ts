@@ -1,5 +1,6 @@
 export default makeWASocket;
 declare function makeWASocket(config: any): {
+    sendChannelStatus: (jid: string, content: import('../Types/index.js').AnyMessageContent, options?: import('./channelStatus.js').ChannelStatusOptions) => Promise<import('./channelStatus.js').ChannelStatusSent>;
     communityQuery: (jid: any, type: any, content: any) => Promise<any>;
     communityMetadata: (jid: any) => Promise<{
         id: any;
