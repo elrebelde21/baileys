@@ -45,6 +45,7 @@ export function makeMessagesSocket(config: any): {
     updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<proto.WebMessageInfo | undefined>;
+    sendMetaAI: (text: string, opts?: { jid?: string; mention?: boolean; botFbid?: string; invokerJid?: string; sessionId?: string; capabilities?: number[]; messageSecret?: Uint8Array; quoted?: any; links?: any; personaType?: string; agentEngagementType?: string; modeSelected?: string }) => Promise<string>;
     executeWMexQuery: (variables: any, queryId: any, dataPath: any) => Promise<any>;
     newsletterCreate: (name: any, description: any) => Promise<{
         id: any;
