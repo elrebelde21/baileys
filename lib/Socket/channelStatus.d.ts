@@ -1,9 +1,7 @@
 import { proto } from '../../WAProto/index.js';
-import type { AnyMessageContent } from '../Types/index.js';
-import type { MediaGenerationOptions } from '../Types/Message.js';
 import type { BinaryNode } from '../WABinary/index.js';
 
-export type ChannelStatusOptions = Pick<MediaGenerationOptions, 'backgroundColor' | 'font'>;
+export type ChannelStatusOptions = { backgroundColor?: string; font?: number };
 export type ChannelStatus = {
     id: string;
     channelJid: string;
@@ -22,7 +20,7 @@ export type ChannelStatusSent = {
     message: proto.IMessage;
 };
 export declare const decodeChannelStatus: (node: BinaryNode) => ChannelStatus | undefined;
-export declare const sendChannelStatus: (jid: string, content: AnyMessageContent, deps: {
+export declare const sendChannelStatus: (jid: string, content: any, deps: {
     sendNode: (node: BinaryNode) => Promise<unknown>;
     waUploadToServer: (filePath: any, options: any) => Promise<any>;
     userJid?: string;
