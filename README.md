@@ -84,6 +84,7 @@ Este fork está diseñado para uso en producción con un enfoque en claridad y s
    - [💳 Solicitar Pago](#-solicitar-pago)
 - [👁️ Otras Opciones de Mensaje](#%EF%B8%8F-otras-opciones-de-mensaje)
    - [🤖 Icono de IA](#-icono-de-ia)
+   - [🤖 Meta AI en chats y grupos](#-meta-ai-en-chats-y-grupos)
    - [🕒 Efímero (Ephemeral)](#-efímero-ephemeral)
    - [📰 Respuesta con Anuncio Externo](#-respuesta-con-anuncio-externo)
    - [🧑‍🧑‍🧒 Estado de Grupo](#%E2%80%8D%E2%80%8D-estado-de-grupo)
