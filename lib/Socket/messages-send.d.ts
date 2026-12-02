@@ -324,6 +324,8 @@ export function makeMessagesSocket(config: any): {
         enforcementType: any;
     }>;
     fetchNewChatMessageCap: () => Promise<any>;
+    reportTarget: (jid: string, options?: { spamFlow?: string; flow?: string; traceId?: string; source?: string; groupSubject?: string }) => Promise<{ jid: string; flow: string; reported: boolean; reportId: string | null; node: any }>;
+    reportSpam: (jid: string, options?: { spamFlow?: string; flow?: string; traceId?: string; source?: string; groupSubject?: string }) => Promise<{ jid: string; flow: string; reported: boolean; reportId: string | null; node: any }>;
 };
 import { MessageRetryManager } from '../Utils/index.js';
 import { proto } from '../../WAProto/index.js';
