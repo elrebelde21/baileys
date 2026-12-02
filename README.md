@@ -1489,9 +1489,26 @@ console.dir(output, { depth: null })
 // --- Crear uno nuevo
 sock.newsletterCreate('Mitzuki', '📣 Actualizaciones semanales')
 
-// --- Obtener información
-const metadata = sock.newsletterMetadata('1231111111111@newsletter')
-console.dir(metadata, { depth: null })
+// --- Obtener información completa por JID o código de invitación
+const metadata = await sock.newsletterMetadata('jid', '1231111111111@newsletter')
+// También: await sock.newsletterMetadata('invite', 'CODIGO_INVITACION')
+
+// Incluye campos planos para inspección y conserva thread_metadata/viewer_metadata.
+console.dir({
+  id: metadata.id,
+  name: metadata.name,
+  description: metadata.description,
+  subscribers: metadata.subscribers,
+  verification: metadata.verification,
+  invite: metadata.invite,
+  handle: metadata.handle,
+  picture: metadata.pictureUrl,
+  preview: metadata.previewUrl,
+  reaction_codes: metadata.reaction_codes,
+  creation_time: metadata.creation_time,
+  state: metadata.stateType,
+  viewer_metadata: metadata.viewer_metadata
+}, { depth: null })
 
 // --- Obtener recuento de suscriptores
 const subscribers = await sock.newsletterSubscribers('1231111111111@newsletter')
