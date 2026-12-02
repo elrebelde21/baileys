@@ -1,5 +1,16 @@
 export default makeWASocket;
 declare function makeWASocket(config: any): {
+    aiGroupMetadata: (jid: string) => Promise<any>;
+    aiGroupCreate: (subject: string, participants?: string[], options?: import('./aigroups.js').AIGroupCreateOptions) => Promise<any>;
+    aiGroupAddBot: (jid: string, botUser?: string) => Promise<{ status: string; jid: string | undefined }[]>;
+    aiGroupLeave: (id: string) => Promise<void>;
+    aiGroupParticipantsUpdate: (jid: string, participants: string[], action: 'add' | 'remove' | 'promote' | 'demote') => Promise<import('./aigroups.js').AIGroupParticipantResult[]>;
+    aiGroupUpdateSubject: (jid: string, subject: string) => Promise<void>;
+    aiGroupInviteCode: (jid: string) => Promise<string | undefined>;
+    aiGroupRevokeInvite: (jid: string) => Promise<string | undefined>;
+    aiGroupAcceptInvite: (code: string) => Promise<string | undefined>;
+    aiGroupSettingUpdate: (jid: string, setting: string) => Promise<void>;
+    aiGroupToggleEphemeral: (jid: string, ephemeralExpiration?: number) => Promise<void>;
     sendChannelStatus: (jid: string, content: any, options?: import('./channelStatus.js').ChannelStatusOptions) => Promise<import('./channelStatus.js').ChannelStatusSent>;
     communityQuery: (jid: any, type: any, content: any) => Promise<any>;
     communityMetadata: (jid: any) => Promise<{
