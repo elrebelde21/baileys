@@ -1,5 +1,4 @@
 import { proto } from '../../WAProto/index.js';
-import type { BinaryNode } from '../WABinary/index.js';
 
 export type ChannelStatusOptions = { backgroundColor?: string; font?: number };
 export type ChannelStatus = {
@@ -19,9 +18,9 @@ export type ChannelStatusSent = {
     channelJid: string;
     message: proto.IMessage;
 };
-export declare const decodeChannelStatus: (node: BinaryNode) => ChannelStatus | undefined;
+export declare const decodeChannelStatus: (node: any) => ChannelStatus | undefined;
 export declare const sendChannelStatus: (jid: string, content: any, deps: {
-    sendNode: (node: BinaryNode) => Promise<unknown>;
+    sendNode: (node: any) => Promise<unknown>;
     waUploadToServer: (filePath: any, options: any) => Promise<any>;
     userJid?: string;
 }, options?: ChannelStatusOptions) => Promise<ChannelStatusSent>;
