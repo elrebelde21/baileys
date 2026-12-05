@@ -1,0 +1,150 @@
+name: Discord project notifications
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed]
+  issues:
+    types: [opened, reopened, closed]
+  release:
+    types: [published, prereleased]
+  create:
+  delete:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send rich Discord notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action || '' }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+          PR_URL: ${{ github.event.pull_request.html_url || '' }}
+          PR_BASE: ${{ github.event.pull_request.base.ref || '' }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref || '' }}
+          ISSUE_TITLE: ${{ github.event.issue.title || '' }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          ISSUE_URL: ${{ github.event.issue.html_url || '' }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || '' }}
+          RELEASE_NAME: ${{ github.event.release.name || '' }}
+          RELEASE_BODY: ${{ github.event.release.body || '' }}
+          RELEASE_URL: ${{ github.event.release.html_url || '' }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message || '' }}
+          COMPARE_URL: ${{ github.event.compare || '' }}
+          REF_TYPE: ${{ github.event.ref_type || '' }}
+          CREATED_REF: ${{ github.event.ref || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${DISCORD_WEBHOOK_URL:-}" ]]; then
+            echo "::error::Missing repository secret DISCORD_WEBHOOK_URL"
+            exit 1
+          fi
+
+          project="${REPOSITORY##*/}"
+          event_url="${GITHUB_SERVER_URL}/${REPOSITORY}/commit/${SHA}"
+          title="Actualización del repositorio"
+          description="${COMMIT_MESSAGE}"
+          color=5793266
+          event_label="Push"
+
+          case "$EVENT_NAME" in
+            pull_request)
+              event_label="Pull Request · ${ACTION}"
+              title="${PR_TITLE:-Pull Request}"
+              description="${PR_BODY}"
+              event_url="${PR_URL:-$event_url}"
+              color=7506394
+              if [[ "$ACTION" == "closed" ]]; then
+                if [[ "${{ github.event.pull_request.merged }}" == "true" ]]; then
+                  event_label="Pull Request · MERGED"
+                  color=5763719
+                else
+                  event_label="Pull Request · CLOSED"
+                  color=15548997
+                fi
+              fi
+              ;;
+            issues)
+              event_label="Issue · ${ACTION}"
+              title="${ISSUE_TITLE:-Issue}"
+              description="${ISSUE_BODY}"
+              event_url="${ISSUE_URL:-$event_url}"
+              color=15105570
+              ;;
+            release)
+              event_label="Release · ${ACTION}"
+              title="${RELEASE_NAME:-Nueva versión ${RELEASE_TAG}}"
+              description="${RELEASE_BODY}"
+              event_url="${RELEASE_URL:-$event_url}"
+              color=5763719
+              ;;
+            create|delete)
+              event_label="Rama/Tag · ${EVENT_NAME}"
+              title="${REF_TYPE}: ${CREATED_REF}"
+              description="Se ha ${EVENT_NAME} una referencia en el repositorio."
+              color=10181046
+              ;;
+            push)
+              event_label="Nuevo push"
+              title="Nuevos cambios en ${REF_NAME}"
+              event_url="${COMPARE_URL:-$event_url}"
+              color=5793266
+              ;;
+          esac
+
+          jq -n \
+            --arg project "$project" \
+            --arg repository "$REPOSITORY" \
+            --arg actor "$ACTOR" \
+            --arg event "$event_label" \
+            --arg title "$title" \
+            --arg description "${description:0:3500}" \
+            --arg url "$event_url" \
+            --arg branch "${REF_NAME:-N/A}" \
+            --arg base "$PR_BASE" \
+            --arg head "$PR_HEAD" \
+            --arg sha "${SHA:0:7}" \
+            --arg color "$color" \
+            --arg timestamp "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{
+              username: "Mitzuki Network",
+              embeds: [{
+                title: ($event + " — " + $project),
+                url: $url,
+                description: (if $description == "" then "Sin descripción adicional." else ($description | .[0:3500]) end),
+                color: ($color | tonumber),
+                fields: (
+                  [
+                    {name:"📦 Proyecto",value:("[($project)](https://github.com/($repository))"),inline:true},
+                    {name:"👤 Autor",value:$actor,inline:true},
+                    {name:"⚡ Evento",value:$event,inline:true}
+                  ] +
+                  (if $base != "" and $head != "" then
+                    [{name:"🌿 Ramas",value:("($head) → ($base)"),inline:false}]
+                  else [{name:"🌿 Referencia",value:$branch,inline:true}] end) +
+                  [{name:"🔖 Commit",value:("($sha)"),inline:true}]
+                ),
+                footer:{text:"Mitzuki Network • GitHub Activity"},
+                timestamp:$timestamp
+              }]
+            }' > discord-payload.json
+
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            --data-binary @discord-payload.json \
+            "$DISCORD_WEBHOOK_URL"
